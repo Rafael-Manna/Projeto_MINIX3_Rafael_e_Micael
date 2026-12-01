@@ -67,6 +67,4 @@ Para conferir o acesso sem privilégios, copie o binário para `/tmp` e execute-
 
 Na validação em QEMU, o PM original devolveu `ENOSYS` antes da troca da imagem. Depois do boot com o PM modificado, o programa executado na VM mostrou **56** e **61 segundos**, com `sleep 5` entre as leituras. O relatório PDF reúne as capturas, incluindo a execução sem privilégios e a leitura após reiniciar.
 
-## 4. Registrar as contribuições da dupla
 
-Use esta pasta como raiz de um repositório GitHub. Cada integrante deve registrar alterações que efetivamente realizou e explicar como as verificou. A dupla pode dividir as tarefas de código entre PM/libc e programa de teste. O patch, o código C e a documentação fazem parte do projeto. O relatório PDF acompanha a entrega com as capturas da VM.
