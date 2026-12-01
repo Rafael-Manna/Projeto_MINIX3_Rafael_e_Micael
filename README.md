@@ -28,9 +28,9 @@ tail -n 20 /root/minix-original.log
 echo "make build (original): $resultado"
 ```
 
-Confirme a saída `0` e capture o terminal real da VM. Salve a imagem em `evidencias/build-original.png` no repositório do trabalho. Reinicie para confirmar que o sistema original recompilado inicia. [Guia oficial de recompilação](https://wiki.minix3.org/doku.php?id=developersguide:trackingcurrent).
+Confirme a saída `0` e capture o terminal real da VM para o relatório. Reinicie para confirmar que o sistema original recompilado inicia. [Guia oficial de recompilação](https://wiki.minix3.org/doku.php?id=developersguide:trackingcurrent).
 
-A [captura da validação na VM](evidencias/build-original.png) mostra a compilação nativa do kernel original com `make -C /usr/src/minix/kernel`, concluída com saída `0`, e a instalação da imagem de boot com o kernel recompilado.
+A captura da primeira página do relatório PDF mostra a compilação nativa do kernel original com `make -C /usr/src/minix/kernel`, concluída com saída `0`, e a instalação da imagem de boot com o kernel recompilado.
 
 ## 2. Aplicar o patch e recompilar
 
@@ -65,8 +65,8 @@ A linha tem o formato `Tempo de atividade: N segundos`. Compare as duas leituras
 
 Para conferir o acesso sem privilégios, copie o binário para `/tmp` e execute-o com uma conta comum. Se a compilação acusar que a função está ausente, confira a instalação do cabeçalho e da libc. Se o programa falhar com `ENOSYS`, confira se o PM carregado no boot inclui o patch.
 
-Na validação em QEMU, o [registro da compilação do PM](evidencias/build-customizado.png) mostra a montagem da libc estática de teste e a resposta `ENOSYS` antes da troca da imagem. Depois do boot com o PM modificado, o [programa executado na VM](evidencias/teste-uptime.png) mostrou **56** e **61 segundos**, com `sleep 5` entre as leituras. Também registramos a [execução sem privilégios](evidencias/teste-sem-root.png) e a [leitura após reiniciar](evidencias/teste-apos-reinicio.png).
+Na validação em QEMU, o PM original devolveu `ENOSYS` antes da troca da imagem. Depois do boot com o PM modificado, o programa executado na VM mostrou **56** e **61 segundos**, com `sleep 5` entre as leituras. O relatório PDF reúne as capturas, incluindo a execução sem privilégios e a leitura após reiniciar.
 
 ## 4. Registrar as contribuições da dupla
 
-Use esta pasta como raiz de um repositório GitHub. Cada integrante deve registrar alterações que efetivamente realizou e explicar como as verificou. A dupla pode dividir as tarefas de código entre PM/libc e programa de teste. Incluam no repositório o patch, o código C, a documentação e as capturas da VM. Completem o relatório com as observações da execução e as soluções para eventuais falhas que de fato ocorreram.
+Use esta pasta como raiz de um repositório GitHub. Cada integrante deve registrar alterações que efetivamente realizou e explicar como as verificou. A dupla pode dividir as tarefas de código entre PM/libc e programa de teste. O patch, o código C e a documentação fazem parte do projeto. O relatório PDF acompanha a entrega com as capturas da VM.
