@@ -1,6 +1,6 @@
 # MINIX 3 · `get_uptime()`
 
-**Dupla:** Micael e Rafael Manna  
+**Dupla:** Micael Bruno e Rafael Manna  
 **Base:** MINIX 3.3.0 x86, tag `v3.3.0` do código oficial
 
 A chamada `time_t get_uptime(void)` devolve os segundos completos desde a inicialização do MINIX. Ela está registrada no Process Manager (PM) e disponível pela libc em `<unistd.h>`. Em caso de falha, o retorno é `(time_t)-1` e `errno` indica a causa.
