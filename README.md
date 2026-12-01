@@ -66,5 +66,3 @@ A linha tem o formato `Tempo de atividade: N segundos`. Compare as duas leituras
 Para conferir o acesso sem privilégios, copie o binário para `/tmp` e execute-o com uma conta comum. Se a compilação acusar que a função está ausente, confira a instalação do cabeçalho e da libc. Se o programa falhar com `ENOSYS`, confira se o PM carregado no boot inclui o patch.
 
 Na validação em QEMU, o PM original devolveu `ENOSYS` antes da troca da imagem. Depois do boot com o PM modificado, o programa executado na VM mostrou **56** e **61 segundos**, com `sleep 5` entre as leituras. O relatório PDF reúne as capturas, incluindo a execução sem privilégios e a leitura após reiniciar.
-
-
