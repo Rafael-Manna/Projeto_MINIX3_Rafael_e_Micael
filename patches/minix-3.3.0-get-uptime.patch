@@ -1,0 +1,126 @@
+diff --git a/include/unistd.h b/include/unistd.h
+index 9d13199f..012b5408 100644
+--- a/include/unistd.h
++++ b/include/unistd.h
+@@ -332,6 +332,9 @@ int	 fchroot(int);
+ int	 fsync_range(int, int, off_t, off_t);
+ int	 getdomainname(char *, size_t);
+ int	 getgrouplist(const char *, gid_t, gid_t *, int *);
++#if defined(__minix)
++time_t	 get_uptime(void);
++#endif
+ int	 getgroupmembership(const char *, gid_t, gid_t *, int, int *);
+ mode_t	 getmode(const void *, mode_t);
+ char	*getpassfd(const char *, char *, size_t, int *, int, int);
+diff --git a/minix/include/minix/callnr.h b/minix/include/minix/callnr.h
+index 60306878..9da10f3e 100644
+--- a/minix/include/minix/callnr.h
++++ b/minix/include/minix/callnr.h
+@@ -59,7 +59,8 @@
+ #define PM_GETPROCNR		(PM_BASE + 46)
+ #define PM_GETSYSINFO		(PM_BASE + 47)
+ 
+-#define NR_PM_CALLS		48	/* highest number from base plus one */
++#define PM_GET_UPTIME		(PM_BASE + 48)
++#define NR_PM_CALLS		49	/* highest number from base plus one */
+ 
+ /*===========================================================================*
+  *				Calls to VFS				     *
+diff --git a/minix/lib/libc/sys/Makefile.inc b/minix/lib/libc/sys/Makefile.inc
+index 38fa5603..068ff25d 100644
+--- a/minix/lib/libc/sys/Makefile.inc
++++ b/minix/lib/libc/sys/Makefile.inc
+@@ -25,7 +25,7 @@ SRCS+= 	accept.c access.c adjtime.c bind.c brk.c sbrk.c m_closefrom.c getsid.c \
+ 	getrusage.c setrlimit.c setpgid.c
+ 
+ # Minix specific syscalls / utils.
+-SRCS+= cprofile.c sprofile.c stack_utils.c _mcontext.c
++SRCS+= cprofile.c sprofile.c stack_utils.c _mcontext.c get_uptime.c
+ 
+ # Emulation for missing lchown/lchmod
+ OBJS+= lchown.o lchmod.o
+diff --git a/minix/lib/libc/sys/get_uptime.c b/minix/lib/libc/sys/get_uptime.c
+new file mode 100644
+index 00000000..a1048e32
+--- /dev/null
++++ b/minix/lib/libc/sys/get_uptime.c
+@@ -0,0 +1,17 @@
++#include <sys/cdefs.h>
++#include "namespace.h"
++#include <lib.h>
++
++#include <string.h>
++#include <unistd.h>
++
++time_t get_uptime(void)
++{
++  message m;
++
++  memset(&m, 0, sizeof(m));
++  if (_syscall(PM_PROC_NR, PM_GET_UPTIME, &m) < 0)
++	return (time_t)-1;
++
++  return m.m_pm_lc_time.sec;
++}
+diff --git a/minix/servers/pm/proto.h b/minix/servers/pm/proto.h
+index 0d27fc85..2a5734f5 100644
+--- a/minix/servers/pm/proto.h
++++ b/minix/servers/pm/proto.h
+@@ -72,6 +72,7 @@ void restart_sigs(struct mproc *rmp);
+ void vm_notify_sig_wrapper(endpoint_t ep);
+ 
+ /* time.c */
++int do_get_uptime(void);
+ int do_stime(void);
+ int do_time(void);
+ int do_getres(void);
+diff --git a/minix/servers/pm/table.c b/minix/servers/pm/table.c
+index 8c8e24aa..aa5404dc 100644
+--- a/minix/servers/pm/table.c
++++ b/minix/servers/pm/table.c
+@@ -58,5 +58,6 @@ int (* const call_vec[NR_PM_CALLS])(void) = {
+ 	CALL(PM_EXEC_RESTART)	= do_execrestart,
+ 	CALL(PM_GETEPINFO)	= do_getepinfo,		/* getepinfo(2) */
+ 	CALL(PM_GETPROCNR)	= do_getprocnr,		/* getprocnr(2) */
+-	CALL(PM_GETSYSINFO)	= do_getsysinfo		/* getsysinfo(2) */
++	CALL(PM_GETSYSINFO)	= do_getsysinfo,		/* getsysinfo(2) */
++	CALL(PM_GET_UPTIME)	= do_get_uptime		/* get_uptime() */
+ };
+diff --git a/minix/servers/pm/time.c b/minix/servers/pm/time.c
+index c002ba67..aca1f633 100644
+--- a/minix/servers/pm/time.c
++++ b/minix/servers/pm/time.c
+@@ -1,6 +1,7 @@
+ /* This file takes care of those system calls that deal with time.
+  *
+  * The entry points into this file are
++ *   do_get_uptime:	return whole seconds since boot
+  *   do_getres:		perform the CLOCK_GETRES system call
+  *   do_gettime:	perform the CLOCK_GETTIME system call
+  *   do_settime:	perform the CLOCK_SETTIME system call
+@@ -11,10 +12,25 @@
+ #include "pm.h"
+ #include <minix/callnr.h>
+ #include <minix/com.h>
++#include <minix/endpoint.h>
+ #include <signal.h>
+ #include <sys/time.h>
+ #include "mproc.h"
+ 
++int do_get_uptime(void)
++{
++  clock_t ticks;
++  int r;
++
++  r = sys_times(NONE, NULL, NULL, &ticks, NULL);
++  if (r != OK)
++	return r;
++
++  mp->mp_reply.m_pm_lc_time.sec = ticks / system_hz;
++  mp->mp_reply.m_pm_lc_time.nsec = 0;
++  return OK;
++}
++
+ /*===========================================================================*
+  *				do_gettime				     *
+  *===========================================================================*/
